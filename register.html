@@ -307,8 +307,35 @@ async function ensureProfile(u){
  return up.data||ins.data}
 function memberView(p,email){
  show('pm');const lab=p?(ST[p.status]||[p.status,p.status]):null;
- q('pm').innerHTML=p?'<h3>'+esc(p.full_name)+'</h3><p><b>'+T('சுயவிவர எண்: ','Profile ID: ')+'</b>'+esc(p.profile_code)+'<br><b>'+T('நிலை: ','Status: ')+'</b>'+esc(L==='ta'?lab[0]:lab[1])+'<br>'+esc(email)+'</p><p>'+T('நிர்வாகி அங்கீகரித்த பின்னரே உங்கள் சுயவிவரம் பொதுத் தேடலில் தெரியும்.','Your profile appears in public search only after administrator approval.')+'</p><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>':'<p>'+esc(email)+'</p><p>'+T('இந்தக் கணக்கிற்குச் சுயவிவரம் இல்லை. மீண்டும் பதிவு செய்யவும்.','This account has no profile yet. Please register again.')+'</p><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>';
- q('lo').onclick=async()=>{await SB.auth.signOut();location.reload()}}
+ q('pm').innerHTML=p?'<h3>'+esc(p.full_name)+'</h3><p><b>'+T('சுயவிவர எண்: ','Profile ID: ')+'</b>'+esc(p.profile_code)+'<br><b>'+T('நிலை: ','Status: ')+'</b>'+esc(L==='ta'?lab[0]:lab[1])+'<br>'+esc(email)+'</p><p>'+T('நிர்வாகி அங்கீகரித்த பின்னரே உங்கள் சுயவிவரம் பொதுத் தேடலில் தெரியும்.','Your profile appears in public search only after administrator approval.')+'</p><section class="card" style="margin:16px 0"><h3>'+T('புகைப்படம் மற்றும் ஜாதகம் பதிவேற்றம்','Upload photo and horoscope')+'</h3><label for="svphoto">'+T('முதன்மைப் புகைப்படம் (JPG/PNG/WEBP, 5 MB வரை)','Main photo (JPG/PNG/WEBP, up to 5 MB)')+'</label><input id="svphoto" type="file" accept="image/jpeg,image/png,image/webp"><label for="svhoroscope">'+T('ஜாதக ஆவணம் (PDF அல்லது படம், 5 MB வரை)','Horoscope document (PDF or image, up to 5 MB)')+'</label><input id="svhoroscope" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"><button class="btn g" id="svupload" type="button">'+T('பதிவேற்றவும்','Upload files')+'</button><p id="svuploadmsg" role="status" aria-live="polite"></p></section><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>':'<p>'+esc(email)+'</p><p>'+T('இந்தக் கணக்கிற்குச் சுயவிவரம் இல்லை. மீண்டும் பதிவு செய்யவும்.','This account has no profile yet. Please register again.')+'</p><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>';
+ q('lo').onclick=async()=>{await SB.auth.signOut();location.reload()};
+ if(p)q('svupload').onclick=async()=>{
+  const photo=q('svphoto').files[0],horoscope=q('svhoroscope').files[0],msg=q('svuploadmsg'),btn=q('svupload');
+  msg.textContent='';if(!photo&&!horoscope){msg.textContent=T('முதலில் கோப்பைத் தேர்ந்தெடுக்கவும்.','Choose a file first.');return}
+  for(const file of [photo,horoscope].filter(Boolean)){if(file.size>5*1024*1024){msg.textContent=T('ஒவ்வொரு கோப்பும் 5 MB-க்குள் இருக்க வேண்டும்.','Each file must be 5 MB or smaller.');return}}
+  if(photo&&!['image/jpeg','image/png','image/webp'].includes(photo.type)){msg.textContent=T('JPG, PNG அல்லது WEBP படத்தைத் தேர்ந்தெடுக்கவும்.','Choose a JPG, PNG or WEBP image.');return}
+  if(horoscope&&!['application/pdf','image/jpeg','image/png','image/webp'].includes(horoscope.type)){msg.textContent=T('PDF அல்லது படக் கோப்பைத் தேர்ந்தெடுக்கவும்.','Choose a PDF or image file.');return}
+  btn.disabled=true;msg.textContent=T('பதிவேற்றுகிறது…','Uploading…');
+  try{
+   const u=(await SB.auth.getUser()).data.user;if(!u)throw new Error('Session expired');
+   if(photo){
+    const path=u.id+'/'+Date.now()+'-'+photo.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const up=await SB.storage.from('photos').upload(path,photo,{upsert:false,contentType:photo.type});if(up.error)throw up.error;
+    const row=await SB.from('profile_photos').insert({user_id:u.id,kind:'main',storage_path:path,is_approved:false});
+    if(row.error){await SB.storage.from('photos').remove([path]);throw row.error}
+   }
+   if(horoscope){
+    const path=u.id+'/'+Date.now()+'-'+horoscope.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const up=await SB.storage.from('horoscopes').upload(path,horoscope,{upsert:false,contentType:horoscope.type});if(up.error)throw up.error;
+    const row=await SB.from('horoscope_details').upsert({user_id:u.id,document_path:path});
+    if(row.error){await SB.storage.from('horoscopes').remove([path]);throw row.error}
+   }
+   msg.textContent=T('கோப்புகள் பதிவேற்றப்பட்டன. நிர்வாகி ஒப்புதல் அளித்த பின் புகைப்படம் வெளியிடப்படும்.','Files uploaded. Photos will be displayed after administrator approval.');
+   q('svphoto').value='';q('svhoroscope').value='';
+  }catch(e){msg.textContent=T('பதிவேற்றம் முடியவில்லை. மீண்டும் முயற்சிக்கவும்.','Upload failed. Please try again.')}
+  finally{btn.disabled=false}
+ }
+}
 async function doLogin(email,pw){
  const m=q('lmsg');m.hidden=false;m.textContent='…';
  const r=await SB.auth.signInWithPassword({email,password:pw});
