@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>நிர்வாகி | Admin – சுயம் விவாகம்</title>
+<style>
+:root{--m:#7A0C14;--g:#C9A227;--c:#FFF8EC;--i:#3B2314;--l:#E6D3AE}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--c);color:var(--i);font:16px/1.6 system-ui,"Noto Sans Tamil",sans-serif}
+header{background:var(--m);color:var(--c);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+main{max-width:720px;margin:0 auto;padding:16px}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid var(--l);border-radius:8px;background:#fff;font:inherit;color:inherit}
+button{padding:9px 16px;border-radius:8px;border:2px solid var(--m);background:#fff;color:var(--m);font:inherit;font-weight:700;cursor:pointer}
+button.p{background:var(--m);color:var(--c)}button:disabled{opacity:.5}
+article{background:#fff;border:1px solid var(--l);border-top:4px solid var(--g);border-radius:12px;padding:14px;margin:0 0 14px}
+h3{margin:0;color:var(--m)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+img{max-width:160px;max-height:200px;border-radius:8px;display:block;margin-bottom:6px}
+#msg{background:#fff3cf;border:1px solid var(--g);border-radius:8px;padding:8px 12px}
+</style>
+</head>
+<body>
+<header><b>சுயம் விவாகம் – நிர்வாகி</b><button id="out" hidden>வெளியேறு</button></header>
+<main>
+<p id="msg" role="status" hidden></p>
+<form id="login">
+ <label>மின்னஞ்சல்<input id="em" type="email" autocomplete="email" required></label>
+ <label>கடவுச்சொல்<input id="pw" type="password" autocomplete="current-password" required></label>
+ <button class="p">உள்நுழை</button>
+</form>
+<div id="panel" hidden>
+ <label>நிலை<select id="filter"></select></label>
+ <div id="list"></div>
+ <div class="row"><button id="prev">← முந்தையவை</button><button id="next">அடுத்தவை →</button></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB=supabase.createClient("https://cdykcedrqfvyjzqncetj.supabase.co","sb_publishable_TupAwNr-1gYA97pYNo58kg_D3ZsVae0");
+const ST={pending_verification:'சரிபார்ப்பில் உள்ளது',new_registration:'புதிய பதிவு',approved:'அங்கீகரிக்கப்பட்டது',verified:'சரிபார்க்கப்பட்டது',rejected:'நிராகரிக்கப்பட்டது',suspended:'இடைநிறுத்தப்பட்டது'};
+const PAGE=20;let page=0,run=0;
+const q=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function say(t){q('msg').textContent=t||'';q('msg').hidden=!t}
+q('filter').innerHTML=Object.entries(ST).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+
+async function enter(){
+ const {data,error}=await SB.rpc('is_admin');
+ if(error||data!==true){await SB.auth.signOut();say(error?'சரிபார்க்க முடியவில்லை: '+error.message:'இந்தக் கணக்கு நிர்வாகி கணக்கு அல்ல.');return}
+ say('');q('login').hidden=true;q('panel').hidden=false;q('out').hidden=false;load();
+}
+q('login').onsubmit=async ev=>{ev.preventDefault();say('…');
+ const {error}=await SB.auth.signInWithPassword({email:q('em').value.trim(),password:q('pw').value});
+ if(error){say('உள்நுழைய முடியவில்லை: '+error.message);return}
+ q('pw').value='';enter();
+};
+q('out').onclick=async()=>{await SB.auth.signOut();location.reload()};
+q('filter').onchange=()=>{page=0;say('');load()};
+q('prev').onclick=()=>{page--;load()};q('next').onclick=()=>{page++;load()};
+
+async function load(){
+ const mine=++run,list=q('list');list.textContent='ஏற்றுகிறது…';q('prev').disabled=q('next').disabled=true;
+ const {data,error}=await SB.from('member_profiles').select('*').eq('status',q('filter').value).order('created_at').range(page*PAGE,page*PAGE+PAGE);
+ if(mine!==run)return;
+ if(error){list.textContent='பிழை: '+error.message;return}
+ if(!data.length&&page){page--;return load()}
+ list.textContent=data.length?'':'இந்த நிலையில் சுயவிவரங்கள் இல்லை.';
+ data.slice(0,PAGE).forEach(p=>list.appendChild(card(p)));
+ q('prev').disabled=page===0;q('next').disabled=data.length<=PAGE;
+}
+
+function rows(dl,o){Object.entries(o).forEach(([k,v])=>{if(v!==null&&v!==undefined&&v!==''){dl.append(el('dt',k),el('dd',v))}})}
+
+function card(p){
+ const a=el('article');
+ a.append(el('h3',p.profile_code+' · '+p.full_name));
+ const dl=el('dl');
+ rows(dl,{'பாலினம்':p.gender==='male'?'ஆண்':'பெண்','பிறந்த தேதி':p.dob,'உயரம் (செ.மீ)':p.height_cm,'திருமண நிலை':p.marital_status,'மதம்':p.religion,'சமூகம்':p.community,'தாய்மொழி':p.mother_tongue,'ஊர்':p.city,'மாவட்டம்':p.district,'படிப்பு':p.education,'கல்லூரி':p.college,'தொழில்':p.occupation,'நிறுவனம்':p.company,'மாத வருமானம்':p.monthly_income,'பணியிடம்':p.work_location,'பதிவு செய்தவர்':p.registered_by==='parent'?'பெற்றோர்':'தானே'});
+ a.append(dl);
+ const more=el('button','குடும்பம், ஜாதகம், புகைப்படங்கள்'),box=el('div');
+ more.type='button';more.onclick=()=>details(p,box,more);
+ const note=el('textarea');note.value=p.admin_note||'';note.placeholder='நிர்வாகிக் குறிப்பு (விரும்பினால்)';note.setAttribute('aria-label','நிர்வாகிக் குறிப்பு');
+ const acts=el('div',null,'row');
+ [['approved','அங்கீகரி'],['verified','சரிபார்க்கப்பட்டது ✔'],['rejected','நிராகரி'],['suspended','இடைநிறுத்து']].forEach(([s,label])=>{
+  if(s===p.status)return;
+  const b=el('button',label,s==='approved'?'p':'');b.type='button';
+  b.onclick=async()=>{
+   if(!confirm(p.profile_code+' – '+label+'?'))return;
+   acts.querySelectorAll('button').forEach(x=>x.disabled=true);
+   const {data,error}=await SB.from('member_profiles').update({status:s,admin_note:note.value.trim()||null}).eq('id',p.id).select('id');
+   if(error||!data.length){say('மாற்ற முடியவில்லை: '+(error?error.message:'அனுமதி இல்லை'));acts.querySelectorAll('button').forEach(x=>x.disabled=false);return}
+   say(p.profile_code+' – '+ST[s]);load();
+  };
+  acts.append(b);
+ });
+ a.append(more,box,note,acts);
+ return a;
+}
+
+async function details(p,box,btn){
+ btn.disabled=true;box.textContent='ஏற்றுகிறது…';
+ const [f,h,ph]=await Promise.all([
+  SB.from('family_details').select('*').eq('user_id',p.user_id).maybeSingle(),
+  SB.from('horoscope_details').select('*').eq('user_id',p.user_id).maybeSingle(),
+  SB.from('profile_photos').select('*').eq('user_id',p.user_id).order('created_at')]);
+ btn.disabled=false;box.textContent='';
+ const err=f.error||h.error||ph.error;
+ if(err){box.textContent='பிழை: '+err.message;return}
+ const dl=el('dl'),F=f.data||{},H=h.data||{};
+ rows(dl,{'தந்தை தொழில்':F.father_occupation,'தாய் தொழில்':F.mother_occupation,'சகோதரர்கள்':F.brothers,'சகோதரிகள்':F.sisters,'குடும்பப் பின்னணி':F.family_background,'ராசி':H.rasi,'நட்சத்திரம்':H.nakshatra,'லக்னம்':H.lagnam,'பாதம்':H.padham,'தோஷம்':H.dosham});
+ box.append(dl);
+ if(H.document_path){
+  const s=await SB.storage.from('horoscopes').createSignedUrl(H.document_path,600);
+  if(s.data){const l=el('a','ஜாதக ஆவணத்தைத் திற');l.href=s.data.signedUrl;l.target='_blank';l.rel='noopener noreferrer';box.append(l)}
+  else box.append(el('p','ஜாதக ஆவணத்தைத் திறக்க முடியவில்லை.'));
+ }
+ if(!ph.data.length)box.append(el('p','புகைப்படங்கள் இல்லை.'));
+ for(const photo of ph.data){
+  const w=el('div');
+  const s=await SB.storage.from('photos').createSignedUrl(photo.storage_path,600);
+  if(s.data){const i=el('img');i.src=s.data.signedUrl;i.alt=p.profile_code;w.append(i)}
+  else w.append(el('p','புகைப்படத்தைத் திறக்க முடியவில்லை.'));
+  const b=el('button');b.type='button';
+  const paint=()=>b.textContent=photo.is_approved?'புகைப்பட ஒப்புதலை ரத்து செய்':'புகைப்படத்தை அங்கீகரி';
+  paint();
+  b.onclick=async()=>{b.disabled=true;
+   const {data,error}=await SB.from('profile_photos').update({is_approved:!photo.is_approved}).eq('id',photo.id).select('id');
+   b.disabled=false;
+   if(error||!data.length){say('மாற்ற முடியவில்லை: '+(error?error.message:'அனுமதி இல்லை'));return}
+   photo.is_approved=!photo.is_approved;paint();
+  };
+  w.append(b);box.append(w);
+ }
+}
+SB.auth.getSession().then(r=>{if(r.data.session)enter()});
+</script>
+</body>
+</html>
