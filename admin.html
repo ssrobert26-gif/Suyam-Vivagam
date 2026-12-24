@@ -36,6 +36,9 @@ img{max-width:160px;max-height:200px;border-radius:8px;display:block;margin-bott
  <label>நிலை<select id="filter"></select></label>
  <div id="list"></div>
  <div class="row"><button id="prev">← முந்தையவை</button><button id="next">அடுத்தவை →</button></div>
+ <hr><h2>புகார்கள் & உதவி கோரிக்கைகள்</h2>
+ <section><h3>புகார் / ஆதரவு செய்திகள்</h3><button id="reloadSupport" type="button">புதுப்பி</button><div id="supportList">ஏற்றுகிறது…</div></section>
+ <section><h3>உறுப்பினர் அறிக்கைகள்</h3><button id="reloadReports" type="button">புதுப்பி</button><div id="reportList">ஏற்றுகிறது…</div></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -136,6 +139,55 @@ async function details(p,box,btn){
   w.append(b);box.append(w);
  }
 }
+
+async function loadSupport(){
+ const box=q('supportList');box.textContent='ஏற்றுகிறது…';
+ const {data,error}=await SB.from('support_requests').select('*').order('created_at',{ascending:false}).limit(50);
+ if(error){box.textContent='ஏற்ற முடியவில்லை: '+error.message;return}
+ box.textContent='';
+ if(!data.length){box.textContent='புதிய புகார்கள் இல்லை.';return}
+ data.forEach(item=>{
+  const a=el('article');a.append(el('h3',(item.category||'general')+' · '+(item.status||'open')));
+  const dl=el('dl');rows(dl,{'பெயர்':item.name,'மின்னஞ்சல்':item.email,'வகை':item.category,'தேதி':item.created_at?new Date(item.created_at).toLocaleString('ta-IN'):''});
+  a.append(dl,el('p',item.message));
+  const acts=el('div',null,'row');
+  [['replied','பதில் அளிக்கப்பட்டது'],['closed','மூடு']].forEach(([status,label])=>{
+   if(item.status===status)return;
+   const b=el('button',label);b.type='button';b.onclick=async()=>{
+    b.disabled=true;const {error}=await SB.from('support_requests').update({status}).eq('id',item.id);
+    if(error){say('புதுப்பிக்க முடியவில்லை: '+error.message);b.disabled=false;return}
+    loadSupport();
+   };acts.append(b);
+  });
+  a.append(acts);box.append(a);
+ });
+}
+async function loadReports(){
+ const box=q('reportList');box.textContent='ஏற்றுகிறது…';
+ const {data,error}=await SB.from('reports').select('*').order('created_at',{ascending:false}).limit(50);
+ if(error){box.textContent='ஏற்ற முடியவில்லை: '+error.message;return}
+ box.textContent='';
+ if(!data.length){box.textContent='புதிய உறுப்பினர் அறிக்கைகள் இல்லை.';return}
+ data.forEach(item=>{
+  const a=el('article');a.append(el('h3','அறிக்கை · '+item.status));
+  const dl=el('dl');rows(dl,{'புகார் அளித்தவர் ID':item.reporter_id,'அறிக்கை செய்யப்பட்டவர் ID':item.reported_user_id,'தேதி':item.created_at?new Date(item.created_at).toLocaleString('ta-IN'):''});
+  a.append(dl,el('p',item.reason));
+  const acts=el('div',null,'row');
+  [['reviewing','பரிசீலனையில்'],['closed','மூடு']].forEach(([status,label])=>{
+   if(item.status===status)return;
+   const b=el('button',label);b.type='button';b.onclick=async()=>{
+    b.disabled=true;const {error}=await SB.from('reports').update({status}).eq('id',item.id);
+    if(error){say('புதுப்பிக்க முடியவில்லை: '+error.message);b.disabled=false;return}
+    loadReports();
+   };acts.append(b);
+  });
+  a.append(acts);box.append(a);
+ });
+}
+q('reloadSupport').onclick=loadSupport;q('reloadReports').onclick=loadReports;
+
+const originalEnter=enter;
+enter=async function(){await originalEnter();if(!q('panel').hidden){loadSupport();loadReports()}};
 SB.auth.getSession().then(r=>{if(r.data.session)enter()});
 </script>
 </body>
