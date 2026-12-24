@@ -292,19 +292,36 @@ async function doSignup(){
  q('rf').hidden=true;q('prog').hidden=true;q('stl').hidden=true;d.className='ok';
  d.innerHTML=T('<b>பதிவு பெறப்பட்டது!</b><p>உங்கள் மின்னஞ்சலுக்கு உறுதிப்படுத்தும் இணைப்பு அனுப்பப்பட்டுள்ளது. அதைத் தொட்ட பிறகு "உள்நுழை" மூலம் உள்நுழைந்தால் உங்கள் சுயவிவர எண் உருவாகும். நிர்வாகி அங்கீகரித்த பின்னரே சுயவிவரம் பொதுவில் தெரியும்.</p>','<b>Registration received!</b><p>A confirmation link has been sent to your email. After you tap it, log in and your Profile ID will be created. Your profile becomes public only after administrator approval.</p>')}
 async function ensureProfile(u){
- const sel='profile_code,status,full_name';
- const ex=await SB.from('member_profiles').select(sel).eq('user_id',u.id).maybeSingle();
- if(ex.data)return ex.data;
- const m=u.user_metadata||{},d=m.sv;if(!d)return null;
- const n=x=>{const v=parseInt(x,10);return isNaN(v)?null:v},c=x=>x||null;
- const ins=await SB.from('member_profiles').insert({user_id:u.id,registered_by:m.parent?'parent':'self',full_name:d.name,gender:d.gender,dob:d.dob,height_cm:n(d.ht),marital_status:d.ms,religion:d.rel,community:c(d.com),mother_tongue:d.mt,district:d.dist,city:d.city,education:d.edu,college:c(d.col),occupation:d.occ,company:c(d.cmp),monthly_income:n(d.inc),work_location:c(d.wl)}).select(sel).single();
- if(ins.error)throw ins.error;
- await SB.from('family_details').upsert({user_id:u.id,father_occupation:c(d.fo),mother_occupation:c(d.mo),brothers:n(d.br),sisters:n(d.si),family_background:c(d.fb)});
- await SB.from('horoscope_details').upsert({user_id:u.id,rasi:c(d.rasi),nakshatra:c(d.nak),lagnam:c(d.lag),padham:c(d.pad),dosham:c(d.dos)});
- await SB.from('partner_preferences').upsert({user_id:u.id,age_from:n(d.a1),age_to:n(d.a2),height_cm:n(d.h1),education:c(d.e1),occupation:c(d.o1),district:c(d.d1),religion:c(d.r1),community:c(d.c1),marital_status:c(d.m1)});
- if(m.mobile)await SB.from('users').update({mobile:m.mobile}).eq('id',u.id);
- const up=await SB.from('member_profiles').update({status:'pending_verification'}).eq('user_id',u.id).select(sel).single();
- return up.data||ins.data}
+  const sel='profile_code,status,full_name';
+  const m=u.user_metadata||{},d=m.sv;if(!d)return null;
+  const n=x=>{const v=parseInt(x,10);return isNaN(v)?null:v},c=x=>x||null;
+  const ex=await SB.from('member_profiles').select(sel).eq('user_id',u.id).maybeSingle();
+  if(ex.error)throw ex.error;
+  let profile=ex.data;
+  if(!profile){
+    const ins=await SB.from('member_profiles').insert({user_id:u.id,registered_by:m.parent?'parent':'self',full_name:d.name,gender:d.gender,dob:d.dob,height_cm:n(d.ht),marital_status:d.ms,religion:d.rel,community:c(d.com),mother_tongue:d.mt,district:d.dist,city:d.city,education:d.edu,college:c(d.col),occupation:d.occ,company:c(d.cmp),monthly_income:n(d.inc),work_location:c(d.wl)}).select(sel).single();
+    if(ins.error)throw ins.error;
+    profile=ins.data;
+    const pending=await SB.from('member_profiles').update({status:'pending_verification'}).eq('user_id',u.id).select(sel).single();
+    if(pending.error)throw pending.error;
+    profile=pending.data||profile;
+  }
+  // Add only missing related rows; never overwrite details already saved by a member.
+  const related=[
+    ['family_details',{user_id:u.id,father_occupation:c(d.fo),mother_occupation:c(d.mo),brothers:n(d.br),sisters:n(d.si),family_background:c(d.fb)}],
+    ['horoscope_details',{user_id:u.id,rasi:c(d.rasi),nakshatra:c(d.nak),lagnam:c(d.lag),padham:c(d.pad),dosham:c(d.dos)}],
+    ['partner_preferences',{user_id:u.id,age_from:n(d.a1),age_to:n(d.a2),height_cm:n(d.h1),education:c(d.e1),occupation:c(d.o1),district:c(d.d1),religion:c(d.r1),community:c(d.c1),marital_status:c(d.m1)}]
+  ];
+  for(const [table,row] of related){
+    const saved=await SB.from(table).upsert(row,{onConflict:'user_id',ignoreDuplicates:true});
+    if(saved.error)throw saved.error;
+  }
+  if(m.mobile){
+    const mobile=await SB.from('users').update({mobile:m.mobile}).eq('id',u.id).is('mobile',null);
+    if(mobile.error)throw mobile.error;
+  }
+  return profile;
+}
 function memberView(p,email){
  show('pm');const lab=p?(ST[p.status]||[p.status,p.status]):null;
  q('pm').innerHTML=p?'<h3>'+esc(p.full_name)+'</h3><p><b>'+T('சுயவிவர எண்: ','Profile ID: ')+'</b>'+esc(p.profile_code)+'<br><b>'+T('நிலை: ','Status: ')+'</b>'+esc(L==='ta'?lab[0]:lab[1])+'<br>'+esc(email)+'</p><p>'+T('நிர்வாகி அங்கீகரித்த பின்னரே உங்கள் சுயவிவரம் பொதுத் தேடலில் தெரியும்.','Your profile appears in public search only after administrator approval.')+'</p><section class="card" style="margin:16px 0"><h3>'+T('புகைப்படம் மற்றும் ஜாதகம் பதிவேற்றம்','Upload photo and horoscope')+'</h3><label for="svphoto">'+T('முதன்மைப் புகைப்படம் (JPG/PNG/WEBP, 5 MB வரை)','Main photo (JPG/PNG/WEBP, up to 5 MB)')+'</label><input id="svphoto" type="file" accept="image/jpeg,image/png,image/webp"><label for="svhoroscope">'+T('ஜாதக ஆவணம் (PDF அல்லது படம், 5 MB வரை)','Horoscope document (PDF or image, up to 5 MB)')+'</label><input id="svhoroscope" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"><button class="btn g" id="svupload" type="button">'+T('பதிவேற்றவும்','Upload files')+'</button><p id="svuploadmsg" role="status" aria-live="polite"></p></section><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>':'<p>'+esc(email)+'</p><p>'+T('இந்தக் கணக்கிற்குச் சுயவிவரம் இல்லை. மீண்டும் பதிவு செய்யவும்.','This account has no profile yet. Please register again.')+'</p><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>';
