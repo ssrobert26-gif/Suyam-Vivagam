@@ -139,10 +139,8 @@ footer h3{color:var(--gold2)}
 
 <section id="profiles"><div class="wrap">
  <h2 data-ta="சமீபத்தில் அங்கீகரிக்கப்பட்ட சுயவிவரங்கள்" data-en="Latest approved profiles"></h2>
- <div class="empty">
-  <h3 data-ta="இன்னும் சுயவிவரங்கள் இல்லை" data-en="No profiles yet"></h3>
-  <p data-ta="நிர்வாகி அங்கீகரித்த சுயவிவரங்கள் மட்டும் இங்கே தோன்றும். முதலில் பதிவு செய்யுங்கள்." data-en="Only profiles approved by the administrator will appear here. Be among the first to register."></p>
- </div>
+ <div id="latest-profiles" class="grid g3" aria-live="polite"></div>
+ <p id="latest-note" class="fine" role="status" aria-live="polite" data-ta="அங்கீகரிக்கப்பட்ட சுயவிவரங்கள் ஏற்றப்படுகின்றன…" data-en="Loading approved profiles…">அங்கீகரிக்கப்பட்ட சுயவிவரங்கள் ஏற்றப்படுகின்றன…</p>
 </div></section>
 
 <section id="about" class="alt"><div class="wrap">
@@ -219,6 +217,28 @@ mn.querySelectorAll('a').forEach(a=>a.onclick=()=>{mn.classList.remove('open');m
 
 const HOME_DB=window.supabase.createClient("https://cdykcedrqfvyjzqncetj.supabase.co","sb_publishable_TupAwNr-1gYA97pYNo58kg_D3ZsVae0");
 const hEsc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+async function loadLatestProfiles(){
+ const box=document.getElementById('latest-profiles'),note=document.getElementById('latest-note');
+ const ta=document.documentElement.lang==='ta';
+ try{
+  const {data,error}=await HOME_DB.from('public_profiles')
+   .select('profile_code,gender,age,height_cm,marital_status,district,education,occupation,is_verified,created_at')
+   .order('created_at',{ascending:false}).limit(6);
+  if(error)throw error;
+  if(!data?.length){
+   box.innerHTML='';
+   note.textContent=ta?'இன்னும் அங்கீகரிக்கப்பட்ட சுயவிவரங்கள் இல்லை. பதிவு செய்த பிறகு நிர்வாகி ஒப்புதல் அளித்தால் இங்கே தோன்றும்.':'No approved profiles yet. New profiles will appear here after administrator approval.';
+   return;
+  }
+  note.textContent=ta?'சமீபத்திய அங்கீகரிக்கப்பட்ட சுயவிவரங்கள்':'Recently approved profiles';
+  box.innerHTML=data.map(p=>'<article class="card"><h3>'+hEsc(p.profile_code||'')+'</h3><p>'+hEsc(p.gender==='female'?(ta?'மணமகள்':'Bride'):(ta?'மணமகன்':'Groom'))+' · '+hEsc(p.age??'—')+(ta?' வயது':' years')+'</p><p>'+hEsc(p.district||'')+' · '+hEsc(p.education||'')+'</p><p>'+hEsc(p.occupation||'')+'</p><p>'+hEsc(p.height_cm??'—')+' cm · '+hEsc(p.marital_status||'')+'</p><small>'+(p.is_verified?(ta?'✓ சரிபார்க்கப்பட்டது':'✓ Verified'):(ta?'அங்கீகரிக்கப்பட்டது':'Approved'))+'</small></article>').join('');
+ }catch(e){
+  box.innerHTML='';
+  note.textContent=ta?'சுயவிவரங்களை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.':'Profiles are temporarily unavailable. Please try again later.';
+ }
+}
+loadLatestProfiles();
+
 document.getElementById('sb').onclick=async()=>{
  const btn=document.getElementById('sb'),note=document.getElementById('sn'),out=document.getElementById('search-results');
  btn.disabled=true;note.hidden=false;out.innerHTML='';
