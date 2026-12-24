@@ -154,4 +154,9 @@ on conflict (source_profile_id) do update set
   created_at = excluded.created_at,
   updated_at = excluded.updated_at;
 
+-- Remove table-level capabilities that browser clients do not need.
+revoke truncate, references, trigger
+on all tables in schema public
+from anon, authenticated;
+
 commit;
