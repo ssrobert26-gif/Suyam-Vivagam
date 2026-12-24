@@ -241,7 +241,7 @@ function render(){
  q('stl').textContent=(L==='ta'?'படி ':'Step ')+(st+1)+'/'+S.length+' – '+G(S[st].n);
  S[st].f.forEach(f=>{
   const w=document.createElement('div');w.className='fld'+(f.t==='c'?' chk':'');
-  const lab=G(f.l)+(f.opt?'':' *');let inp;
+  const lab=f.id==='k2'?(L==='ta'?'தனியுரிமைக் கொள்கை மற்றும் விதிமுறைகளைப் படித்து ஏற்கிறேன்: ':'I have read and accept: ')+'<a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a>':G(f.l)+(f.opt?'':' *');let inp;
   if(f.t==='s'){inp='<select id="'+f.id+'"><option value="">'+(L==='ta'?'தேர்வு செய்க':'Select')+'</option>'+f.o.map((o,i)=>'<option value="'+i+'">'+G(o)+'</option>').join('')+'</select>'}
   else if(f.t==='c'){inp='<input type="checkbox" id="'+f.id+'">'}
   else{const ty={t:'text',e:'email',p:'password',tel:'tel',d:'date',n:'number',f:'file',ro:'text'}[f.t];
