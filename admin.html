@@ -64,9 +64,9 @@ q('prev').onclick=()=>{page--;load()};q('next').onclick=()=>{page++;load()};
 
 async function load(){
  const mine=++run,list=q('list');list.textContent='ஏற்றுகிறது…';q('prev').disabled=q('next').disabled=true;
- const {data,error}=await SB.from('member_profiles').select('*').eq('status',q('filter').value).order('created_at').range(page*PAGE,page*PAGE+PAGE);
+ const {data,error}=await SB.from('member_profiles').select('*').eq('status',q('filter').value).order('created_at').range(page*PAGE,(page+1)*PAGE);
  if(mine!==run)return;
- if(error){list.textContent='பிழை: '+error.message;return}
+ if(error){list.textContent='பிழை: '+error.message;q('prev').disabled=page===0;q('next').disabled=false;return}
  if(!data.length&&page){page--;return load()}
  list.textContent=data.length?'':'இந்த நிலையில் சுயவிவரங்கள் இல்லை.';
  data.slice(0,PAGE).forEach(p=>list.appendChild(card(p)));
