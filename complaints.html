@@ -10,6 +10,34 @@ small,.muted{color:#6c5b4b}footer{background:#5a0810;color:var(--c);padding:18px
 </style></head><body><header><a href="index.html">← சுயம் விவாகம் / SUYAM VIVAGAM</a></header><main><h1>உறுப்பினர் நடத்தை, புகார் மற்றும் துஷ்பிரயோக அறிக்கை</h1><p class="muted">Member Conduct, Complaints & Abuse Reporting · கடைசியாகப் புதுப்பிக்கப்பட்டது: 24 டிசம்பர் 2026</p>
 <section><h2>1. மரியாதையான நடத்தை / Respectful conduct</h2><p>அனைத்து உறுப்பினர்களும் மரியாதையுடனும் நேர்மையுடனும் நடந்து கொள்ள வேண்டும். மிரட்டல், அவமதிப்பு, பின்தொடர்தல், பாலியல் தொல்லை, சாதி/மத வெறுப்பு, போலி சுயவிவரம், மோசடி, பணம் கேட்டு அழுத்தம் கொடுத்தல், அனுமதியற்ற புகைப்படப் பகிர்வு மற்றும் தனிப்பட்ட தகவல் வெளியிடுதல் அனுமதிக்கப்படாது.</p></section>
 <section><h2>2. புகார் அளிப்பது எப்படி / How to report</h2><p><a href="mailto:ssrdigitalsolutions2026@gmail.com?subject=Suyam%20Vivagam%20Complaint">ssrdigitalsolutions2026@gmail.com</a> என்ற முகவரிக்கு “புகார் / Complaint” என்ற தலைப்பில் எழுதுங்கள். இயன்றவரை உங்கள் சுயவிவர எண், புகார் தொடர்புடைய சுயவிவர எண், நடந்த சம்பவத்தின் விளக்கம், தேதி மற்றும் ஆதாரத் தகவல்களைச் சேர்க்கவும். தேவையற்ற தனிப்பட்ட அல்லது நிதி ரகசியங்களை அனுப்ப வேண்டாம்.</p></section>
-<section><h2>3. பரிசீலனை / Review</h2><p>புகாரைப் பெற்ற பின் கிடைத்த தகவல்களை ஆய்வு செய்து தேவையான விளக்கங்களைப் பெறலாம். பாதுகாப்பு அல்லது நம்பகத்தன்மை ஆபத்து இருந்தால் சுயவிவரத்தைத் தற்காலிகமாக மறைத்தல், அணுகலைக் கட்டுப்படுத்தல் அல்லது கணக்கை இடைநிறுத்துதல் போன்ற நடவடிக்கைகள் எடுக்கப்படலாம். தவறான புகார் அல்லது பழிவாங்கும் நோக்கிலான புகார் அளிக்கக் கூடாது.</p></section>
-<section><h2>4. உடனடி ஆபத்து / Immediate danger</h2><p>உடனடி உடல் ஆபத்து, மிரட்டல், பண மோசடி அல்லது குற்றச் சம்பவம் ஏற்பட்டால் இணையதளப் புகாரை மட்டும் நம்பாமல் உள்ளூர் காவல்துறை அல்லது உரிய அவசர உதவி அமைப்பை உடனடியாக அணுகுங்கள். உங்கள் பாதுகாப்பே முதன்மை.</p></section>
-<section><h2>5. தொடர்பு / Contact</h2><p>புகார் மற்றும் பாதுகாப்பு தொடர்பான தொடர்பு: <a href="mailto:ssrdigitalsolutions2026@gmail.com">ssrdigitalsolutions2026@gmail.com</a>.</p></section></main><footer><a href="index.html">முகப்பு / Home</a><a href="register.html">பதிவு / Register</a><a href="complaints.html">புகார் / Complaint</a><a href="payment-policy.html">கட்டணம் / Payments</a></footer></body></html>
+<section><h2>3. இணையதளத்தில் புகார் அனுப்ப / Submit a complaint online</h2>
+<p>கீழே உள்ள படிவம் மூலம் புகாரை நேரடியாக அனுப்பலாம். அவசியமான விவரங்களை மட்டும் அளிக்கவும். உங்கள் மின்னஞ்சல் நிர்வாகப் புகார் பரிசீலனைக்காகப் பயன்படுத்தப்படும்.</p>
+<form id="complaintForm">
+<label for="cname">பெயர் / Name</label><input id="cname" name="name" maxlength="100" autocomplete="name" required>
+<label for="cemail">மின்னஞ்சல் / Email</label><input id="cemail" name="email" type="email" maxlength="254" autocomplete="email" required>
+<label for="ccategory">புகார் வகை / Category</label><select id="ccategory" name="category"><option value="complaint">உறுப்பினர் நடத்தை / Member conduct</option><option value="verification">சுயவிவர சரிபார்ப்பு / Verification</option><option value="payment">கட்டணம் / Payment</option><option value="general">மற்றவை / Other</option></select>
+<label for="cmessage">புகார் விவரம் / Complaint details</label><textarea id="cmessage" name="message" rows="6" minlength="20" maxlength="5000" required></textarea>
+<div aria-hidden="true" style="position:absolute;left:-10000px"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cconsent" required style="width:auto;margin-top:7px"> <span>இந்த விவரங்களைப் புகாரை விசாரிக்கப் பயன்படுத்த ஒப்புக்கொள்கிறேன் / I consent to use these details to review this complaint.</span></label>
+<button id="csubmit" type="submit">புகார் அனுப்பு / Submit complaint</button>
+<p id="cstatus" class="muted" role="status" aria-live="polite"></p>
+</form></section>
+<section><h2>4. பரிசீலனை / Review</h2><p>புகாரைப் பெற்ற பின் கிடைத்த தகவல்களை ஆய்வு செய்து தேவையான விளக்கங்களைப் பெறலாம். பாதுகாப்பு அல்லது நம்பகத்தன்மை ஆபத்து இருந்தால் சுயவிவரத்தைத் தற்காலிகமாக மறைத்தல், அணுகலைக் கட்டுப்படுத்தல் அல்லது கணக்கை இடைநிறுத்துதல் போன்ற நடவடிக்கைகள் எடுக்கப்படலாம். தவறான புகார் அல்லது பழிவாங்கும் நோக்கிலான புகார் அளிக்கக் கூடாது.</p></section>
+<section><h2>5. உடனடி ஆபத்து / Immediate danger</h2><p>உடனடி உடல் ஆபத்து, மிரட்டல், பண மோசடி அல்லது குற்றச் சம்பவம் ஏற்பட்டால் இணையதளப் புகாரை மட்டும் நம்பாமல் உள்ளூர் காவல்துறை அல்லது உரிய அவசர உதவி அமைப்பை உடனடியாக அணுகுங்கள். உங்கள் பாதுகாப்பே முதன்மை.</p></section>
+<section><h2>6. தொடர்பு / Contact</h2><p>புகார் மற்றும் பாதுகாப்பு தொடர்பான தொடர்பு: <a href="mailto:ssrdigitalsolutions2026@gmail.com">ssrdigitalsolutions2026@gmail.com</a>.</p></section></main><footer><a href="index.html">முகப்பு / Home</a><a href="register.html">பதிவு / Register</a><a href="complaints.html">புகார் / Complaint</a><a href="payment-policy.html">கட்டணம் / Payments</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient("https://cdykcedrqfvyjzqncetj.supabase.co","sb_publishable_TupAwNr-1gYA97pYNo58kg_D3ZsVae0");
+const form=document.getElementById('complaintForm');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const status=document.getElementById('cstatus'),button=document.getElementById('csubmit');
+ if(document.getElementById('website').value)return;
+ button.disabled=true;status.textContent='அனுப்பப்படுகிறது… / Sending…';
+ const payload={name:document.getElementById('cname').value.trim(),email:document.getElementById('cemail').value.trim(),category:document.getElementById('ccategory').value,message:document.getElementById('cmessage').value.trim(),user_id:null};
+ const {error}=await db.from('support_requests').insert(payload);
+ if(error){status.textContent='அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது மின்னஞ்சல் அனுப்பவும். / Could not submit. Please retry or email support.';button.disabled=false;return;}
+ status.textContent='உங்கள் புகார் பெறப்பட்டது. நன்றி. / Your complaint has been received. Thank you.';
+ form.reset();button.disabled=false;
+});
+</script>
+</body></html>
