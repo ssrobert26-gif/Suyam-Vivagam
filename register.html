@@ -245,7 +245,7 @@ function render(){
   if(f.t==='s'){inp='<select id="'+f.id+'"><option value="">'+(L==='ta'?'தேர்வு செய்க':'Select')+'</option>'+f.o.map((o,i)=>'<option value="'+i+'">'+G(o)+'</option>').join('')+'</select>'}
   else if(f.t==='c'){inp='<input type="checkbox" id="'+f.id+'">'}
   else{const ty={t:'text',e:'email',p:'password',tel:'tel',d:'date',n:'number',f:'file',ro:'text'}[f.t];
-   inp='<input id="'+f.id+'" type="'+ty+'"'+(f.t==='ro'?' readonly':'')+(f.t==='f'?' accept="image/*,.pdf"':'')+(f.t==='e'?' autocomplete="email"':'')+(f.t==='p'?' autocomplete="new-password"':'')+(f.t==='n'?' inputmode="numeric" min="0"':'')+'>'}
+   inp='<input id="'+f.id+'" type="'+ty+'"'+(f.t==='ro'?' readonly':'')+(f.t==='f'?' accept="'+(f.id==='hf'?'application/pdf,image/jpeg,image/png,image/webp':'image/jpeg,image/png,image/webp')+'"':'')+(f.t==='e'?' autocomplete="email"':'')+(f.t==='p'?' autocomplete="new-password"':'')+(f.t==='n'?' inputmode="numeric" min="0"':'')+'>'}
   w.innerHTML=f.t==='c'?'<label for="'+f.id+'">'+inp+'<span>'+lab+'</span></label><div class="err"></div>':'<label for="'+f.id+'">'+lab+'</label>'+inp+'<div class="err"></div>';
   box.appendChild(w);
   const el=q(f.id);
