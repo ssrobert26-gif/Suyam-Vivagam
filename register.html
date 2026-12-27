@@ -276,7 +276,9 @@ q('rf').onsubmit=ev=>{ev.preventDefault();if(st===1&&q('gender')&&q('gender').va
  if(st<S.length-1){st++;render();window.scrollTo({top:0})}
  else{doSignup()}};
 
-const SB=supabase.createClient("https://cdykcedrqfvyjzqncetj.supabase.co","sb_publishable_TupAwNr-1gYA97pYNo58kg_D3ZsVae0");
+const SB_URL="https://cdykcedrqfvyjzqncetj.supabase.co";
+const SB_KEY="sb_publishable_TupAwNr-1gYA97pYNo58kg_D3ZsVae0";
+const SB=supabase.createClient(SB_URL,SB_KEY);
 const T=(a,b)=>L==='ta'?a:b;
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={new_registration:['புதிய பதிவு','New registration'],pending_verification:['சரிபார்ப்பில் உள்ளது','Pending verification'],approved:['அங்கீகரிக்கப்பட்டது','Approved'],rejected:['நிராகரிக்கப்பட்டது','Rejected'],verified:['சரிபார்க்கப்பட்டது ✔','Verified'],suspended:['இடைநிறுத்தப்பட்டது','Suspended']};
@@ -324,8 +326,56 @@ async function ensureProfile(u){
 }
 function memberView(p,email){
  show('pm');const lab=p?(ST[p.status]||[p.status,p.status]):null;
- q('pm').innerHTML=p?'<h3>'+esc(p.full_name)+'</h3><p><b>'+T('சுயவிவர எண்: ','Profile ID: ')+'</b>'+esc(p.profile_code)+'<br><b>'+T('நிலை: ','Status: ')+'</b>'+esc(L==='ta'?lab[0]:lab[1])+'<br>'+esc(email)+'</p><p>'+T('நிர்வாகி அங்கீகரித்த பின்னரே உங்கள் சுயவிவரம் பொதுத் தேடலில் தெரியும்.','Your profile appears in public search only after administrator approval.')+'</p><section class="card" style="margin:16px 0"><h3>'+T('புகைப்படம் மற்றும் ஜாதகம் பதிவேற்றம்','Upload photo and horoscope')+'</h3><label for="svphoto">'+T('முதன்மைப் புகைப்படம் (JPG/PNG/WEBP, 5 MB வரை)','Main photo (JPG/PNG/WEBP, up to 5 MB)')+'</label><input id="svphoto" type="file" accept="image/jpeg,image/png,image/webp"><label for="svhoroscope">'+T('ஜாதக ஆவணம் (PDF அல்லது படம், 5 MB வரை)','Horoscope document (PDF or image, up to 5 MB)')+'</label><input id="svhoroscope" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"><button class="btn g" id="svupload" type="button">'+T('பதிவேற்றவும்','Upload files')+'</button><p id="svuploadmsg" role="status" aria-live="polite"></p></section><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>':'<p>'+esc(email)+'</p><p>'+T('இந்தக் கணக்கிற்குச் சுயவிவரம் இல்லை. மீண்டும் பதிவு செய்யவும்.','This account has no profile yet. Please register again.')+'</p><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>';
+ q('pm').innerHTML=p?'<h3>'+esc(p.full_name)+'</h3><p><b>'+T('சுயவிவர எண்: ','Profile ID: ')+'</b>'+esc(p.profile_code)+'<br><b>'+T('நிலை: ','Status: ')+'</b>'+esc(L==='ta'?lab[0]:lab[1])+'<br>'+esc(email)+'</p><p>'+T('நிர்வாகி அங்கீகரித்த பின்னரே உங்கள் சுயவிவரம் பொதுத் தேடலில் தெரியும்.','Your profile appears in public search only after administrator approval.')+'</p><section class="card" id="sv-membership" style="margin:16px 0"><h3>'+T('உறுப்பினர் சந்தா திட்டங்கள்','Membership plans')+'</h3><p>'+T('வெள்ளி – ₹699 / 6 மாதங்கள். தங்கம் – ₹1,199 / 1 ஆண்டு. பணம் உறுதிப்படுத்தப்பட்ட பிறகே சந்தா செயல்படும்.','Silver – ₹699 / 6 months. Gold – ₹1,199 / 1 year. Membership activates only after payment is verified.')+'</p><p id="sv-membership-status" role="status" aria-live="polite"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p" id="buy-silver" type="button">Silver ₹699</button><button class="btn g" id="buy-gold" type="button">Gold ₹1,199</button></div><p id="sv-payment-msg" role="status" aria-live="polite"></p></section><section class="card" style="margin:16px 0"><h3>'+T('புகைப்படம் மற்றும் ஜாதகம் பதிவேற்றம்','Upload photo and horoscope')+'</h3><label for="svphoto">'+T('முதன்மைப் புகைப்படம் (JPG/PNG/WEBP, 5 MB வரை)','Main photo (JPG/PNG/WEBP, up to 5 MB)')+'</label><input id="svphoto" type="file" accept="image/jpeg,image/png,image/webp"><label for="svhoroscope">'+T('ஜாதக ஆவணம் (PDF அல்லது படம், 5 MB வரை)','Horoscope document (PDF or image, up to 5 MB)')+'</label><input id="svhoroscope" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"><button class="btn g" id="svupload" type="button">'+T('பதிவேற்றவும்','Upload files')+'</button><p id="svuploadmsg" role="status" aria-live="polite"></p></section><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>':'<p>'+esc(email)+'</p><p>'+T('இந்தக் கணக்கிற்குச் சுயவிவரம் இல்லை. மீண்டும் பதிவு செய்யவும்.','This account has no profile yet. Please register again.')+'</p><button class="btn s" id="lo">'+T('வெளியேறு','Log out')+'</button>';
  q('lo').onclick=async()=>{await SB.auth.signOut();location.reload()};
+ if(p){
+  const payMsg=q('sv-payment-msg'),subStatus=q('sv-membership-status');
+  async function refreshMembership(){
+   const {data,error}=await SB.from('subscriptions').select('status,starts_at,ends_at,membership_plans(name_en,code)').eq('user_id',(await SB.auth.getUser()).data.user.id).eq('status','active').gt('ends_at',new Date().toISOString()).order('ends_at',{ascending:false}).limit(1).maybeSingle();
+   if(error){subStatus.textContent=T('சந்தா நிலையை இப்போது பெற முடியவில்லை.','Could not load membership status right now.');return}
+   if(data){const plan=data.membership_plans?.name_en||'Membership';subStatus.textContent=T('செயலில் உள்ள சந்தா: ','Active membership: ')+plan+' · '+T('முடிவு: ','Ends: ')+new Date(data.ends_at).toLocaleDateString('en-IN')}
+   else{subStatus.textContent=T('தற்போது கட்டணச் சந்தா இல்லை.','No paid membership is currently active.')}
+  }
+  async function ensureRazorpay(){
+   if(window.Razorpay)return;
+   await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load Razorpay Checkout'));document.head.appendChild(s)});
+  }
+  async function buyPlan(planCode,button){
+   button.disabled=true;payMsg.textContent=T('பாதுகாப்பான கட்டணப் பக்கம் தயாராகிறது…','Preparing secure checkout…');
+   try{
+    const {data:sessionData,error:sessionError}=await SB.auth.getSession();
+    if(sessionError||!sessionData.session?.access_token)throw new Error(T('மீண்டும் உள்நுழையவும்.','Please sign in again.'));
+    const token=sessionData.session.access_token;
+    const headers={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+token};
+    const orderResponse=await fetch(SB_URL+'/functions/v1/razorpay-create-order',{method:'POST',headers,body:JSON.stringify({plan_code:planCode})});
+    const order=await orderResponse.json();
+    if(!orderResponse.ok)throw new Error(order.error||'Could not create payment order');
+    await ensureRazorpay();
+    const checkout=new window.Razorpay({
+     key:order.key_id,amount:order.amount,currency:order.currency,order_id:order.order_id,
+     name:'SUYAM VIVAGAM',description:order.plan_name+' Membership',
+     prefill:{name:order.customer_name||p.full_name,email:order.customer_email||email},
+     theme:{color:'#7A0C14'},
+     handler:async function(response){
+      payMsg.textContent=T('பணம் சரிபார்க்கப்படுகிறது…','Verifying payment…');
+      try{
+       const verifyResponse=await fetch(SB_URL+'/functions/v1/razorpay-verify-payment',{method:'POST',headers,body:JSON.stringify(response)});
+       const result=await verifyResponse.json();
+       if(!verifyResponse.ok)throw new Error(result.error||'Payment verification failed');
+       payMsg.textContent=T('கட்டணம் வெற்றிகரமாக உறுதி செய்யப்பட்டது. உங்கள் உறுப்பினர் சந்தா செயல்படுத்தப்பட்டது.','Payment verified successfully. Your membership is now active.');
+       await refreshMembership();
+      }catch(e){payMsg.textContent=T('கட்டணம் நடந்திருக்கலாம்; ஆனால் சரிபார்ப்பு முடியவில்லை. பணம் மீண்டும் செலுத்த வேண்டாம். உதவியைத் தொடர்புகொள்ளுங்கள்.','Payment may have completed, but verification did not finish. Do not pay again. Please contact support.')+' '+e.message}
+     }
+    });
+    checkout.on('payment.failed',function(){payMsg.textContent=T('கட்டணம் தோல்வியடைந்தது அல்லது ரத்து செய்யப்பட்டது. மீண்டும் முயற்சிக்கலாம்.','Payment failed or was cancelled. You may try again.')});
+    checkout.open();
+   }catch(e){payMsg.textContent=e.message||T('கட்டணத்தைத் தொடங்க முடியவில்லை.','Could not start payment.')}
+   finally{button.disabled=false}
+  }
+  q('buy-silver').onclick=()=>buyPlan('silver',q('buy-silver'));
+  q('buy-gold').onclick=()=>buyPlan('gold',q('buy-gold'));
+  refreshMembership();
+ }
  if(p)q('svupload').onclick=async()=>{
   const photo=q('svphoto').files[0],horoscope=q('svhoroscope').files[0],msg=q('svuploadmsg'),btn=q('svupload');
   msg.textContent='';if(!photo&&!horoscope){msg.textContent=T('முதலில் கோப்பைத் தேர்ந்தெடுக்கவும்.','Choose a file first.');return}
